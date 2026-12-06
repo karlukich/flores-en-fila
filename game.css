@@ -1,0 +1,22 @@
+/* Flores en Fila: bancal, flores y semilleros (colores del armazón: valen para modo claro y oscuro) */
+.board svg { cursor: grab; user-select: none; -webkit-user-select: none }
+.soil { fill: color-mix(in srgb, #A0703C 26%, var(--cell)) }
+.soil.alt { fill: color-mix(in srgb, #A0703C 40%, var(--cell)) }
+.goal { font: 800 .5px 'Baloo 2', 'Nunito', sans-serif; text-anchor: middle; fill: var(--ink) }
+.fl rect { fill: var(--c); stroke: color-mix(in srgb, var(--c) 65%, #2A0A2A); stroke-width: .05 }
+.fl .pt { fill: rgba(255, 255, 255, .8) } .fl .ct { fill: #FFE066 }
+.gold circle { fill: color-mix(in srgb, var(--gold) 55%, transparent) } .gold .ct { fill: var(--gold) }
+.goldring { fill: none; stroke: var(--gold); stroke-width: .08; stroke-dasharray: .12 .1 }
+.weed { fill: none; stroke: #5C940D; stroke-width: .11; stroke-linecap: round }
+.stone { fill: #ADB5BD; stroke: #6C757D; stroke-width: .05; stroke-linejoin: round }
+.pond { fill: #4DABF7; opacity: .85 } .pad { fill: #40C057 }
+.slot { fill: color-mix(in srgb, var(--cell) 70%, transparent); stroke: transparent; stroke-width: .08 }
+.slot.sel { stroke: var(--accent) }
+.nofit { opacity: .35 }
+.shadow { fill: color-mix(in srgb, var(--ink) 22%, transparent) }
+.will { fill: color-mix(in srgb, var(--gold) 45%, transparent) }
+.float { opacity: .9; pointer-events: none; filter: drop-shadow(0 .15px .2px rgba(0, 0, 0, .3)) }
+.ghostlayer { pointer-events: none }
+.spark { fill: var(--gold); opacity: 0; pointer-events: none; animation: spark .55s ease-out; transform-box: fill-box; transform-origin: center }
+@keyframes spark { from { opacity: .9; transform: scale(.4) } to { opacity: 0; transform: scale(1.3) } }
+@media (prefers-reduced-motion: reduce) { .spark { animation: none } }
