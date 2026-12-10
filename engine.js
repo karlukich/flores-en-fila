@@ -1,4 +1,4 @@
-// Motor de Flores en Fila: reglas, bot y generador, sin DOM (se prueba con node test.js).
+// Motor de Jardín Encajado: reglas, bot y generador, sin DOM (se prueba con node test.js).
 // Tablero b[81]: 0 tierra libre, 1..7 flor plantada (color), WEED mala hierba, STONE piedra (dos cosechas), POND charca (fija).
 // Una fila, una columna o un cuadro 3×3 lleno se cosecha. Un nivel = secuencia de semilleros con semilla + una meta.
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a;
@@ -105,12 +105,14 @@ function botRun(st0) { const s = clone(st0), moves = [];
   return { s, moves, ok: won(s) };
 }
 
-// p: { goal, n, stones (fracción de los objetivos que son piedra), weeds (hierbas de adorno), ponds, bonus, big, grow, seqMax }
+// p: { goal, n, stones (fracción de los objetivos que son piedra), weeds (hierbas de adorno), ponds, plant (flores ya plantadas), bonus, big, grow, seqMax }
 function build(p, seed) {
   const r = rng(seed), b = Array(81).fill(0), bonus = Array(81).fill(0);
   const put = (v, n) => { for (let k = 0, t = 0; k < n && t < 600; t++) { const i = Math.floor(r() * 81); if (!b[i] && safe(b, i)) { b[i] = v; k++ } } };
   put(POND, p.ponds || 0);
   if (p.goal === 'weeds') { const s = Math.floor(p.n * (p.stones || 0) / 2); put(STONE, s); put(WEED, p.n - 2 * s) } else put(WEED, p.weeds || 0);
+  // flores ya plantadas: cada nivel empieza con un bancal distinto
+  for (let k = 0, t = 0; k < (p.plant || 0) && t < 600; t++) { const i = Math.floor(r() * 81); if (!b[i] && safe(b, i)) { b[i] = 1 + Math.floor(r() * 7); k++ } }
   for (let k = 0, t = 0; k < (p.bonus || 0) && t < 300; t++) { const i = Math.floor(r() * 81); if (!b[i] && !bonus[i]) { bonus[i] = 1; k++ } }
   const st = { b, bonus, seq: Array.from({ length: p.seqMax || 150 }, () => piece(r, p.big || 0)), next: 0, tray: [], score: 0, lines: 0, combos: 0, placed: 0,
     since: 0, grow: p.grow || 0, rs: (seed * 2654435761) >>> 0, goal: { type: p.goal, n: p.n } };
@@ -149,12 +151,13 @@ function levelSpec(l, mode = 'facil') {
   const pool = ['lines', has('weeds') && 'weeds', has('bonus') && 'points', has('combo') && 'combo'].filter(Boolean);
   const feat = w < 10 ? FEAT[w] : null, mix = has('mix');
   const goal = feat && (k % 3 !== 2 || boss) ? feat : pool[(l * 7 + Math.floor(l / 3)) % pool.length];
-  const B = boss ? 1.4 : 1;
-  const n = Math.ceil({ lines: Math.min(26, 3 + d / 9), weeds: Math.min(18, 4 + d / 14), points: Math.min(520, 50 + d * 1.5), combo: Math.min(3, 1 + Math.floor(d / 90)) }[goal] * B);
+  const B = boss ? 1.4 : 1, wob = goal === 'combo' ? 1 : [1, .88, 1.12][l % 3]; // la meta sube y baja un poco: no se repite nivel tras nivel
+  const n = Math.ceil({ lines: Math.min(26, 3 + d / 9), weeds: Math.min(18, 4 + d / 14), points: Math.min(520, 50 + d * 1.5), combo: Math.min(3, 1 + Math.floor(Math.max(0, d - 170) / 30)) }[goal] * B * wob);
   return { goal, n, world: w, boss, mix,
     stones: has('stones') ? Math.min(.6, .3 + d / 1000) : 0,
     weeds: mix && goal !== 'weeds' ? 3 + Math.floor(d / 60) : 0,
     ponds: has('ponds') && (w === 7 || mix || l % 2 === 0) ? 2 + d % 3 : 0,
+    plant: l <= 2 || mix ? 0 : 3 + (l * 5) % 8, // los mundos mezclados ya traen hierbas y charcas
     bonus: has('bonus') && (goal === 'points' || mix) ? 5 + d % 4 : 0,
     big: has('big') ? (w === 2 ? .3 : .2) : 0,
     grow: has('grow') && goal === 'weeds' ? M.grow : 0,
@@ -162,10 +165,13 @@ function levelSpec(l, mode = 'facil') {
     rot: Math.max(1, M.rot - Math.floor(w / 5)), slack: M.slack, sec: M.sec,
     seqMax: Math.min(160, 40 + (goal === 'points' ? n / 2 : goal === 'combo' ? n * 25 : n * 4) | 0) };
 }
+// reto diario: cada día un tipo de jardín distinto (modo medio), en ciclo de 7 días
+const DAILY = [140, 112, 185, 128, 152, 203, 230];
+const dailyLevel = seed => DAILY[Math.floor(Date.UTC(seed / 10000 | 0, (seed / 100 | 0) % 100 - 1, seed % 100) / 864e5) % 7];
 function makeLevel(l, mode, seed) {
   const p = levelSpec(l, mode), st = generate(p, seed);
   st.spec = p; st.seconds = p.timer ? Math.ceil(st.used * p.sec) + 20 : 0;
   return st;
 }
 if (typeof module !== 'undefined') module.exports = { rng, N, WEED, STONE, POND, LINES, LINES_OF, BASIC, BIG, shape, rotate, size, fits, fitsAny, safe, targetsLeft,
-  place, harvest, progress, won, left, out, stuck, rotHelps, clone, value, botMove, botRun, build, generate, levelSpec, makeLevel, WORLD_LEN, MECH_AT, MODE_TUNE };
+  place, harvest, progress, won, left, out, stuck, rotHelps, clone, value, botMove, botRun, build, generate, levelSpec, makeLevel, dailyLevel, DAILY, WORLD_LEN, MECH_AT, MODE_TUNE };

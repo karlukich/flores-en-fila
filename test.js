@@ -18,9 +18,10 @@ for (const mode of ['facil', 'medio', 'dificil'])
     const st = timed(l, mode, l * 7919); check(st, `${mode} ${l}`);
     if (st.seconds) chk(st.seconds > st.used * 3, `${mode} ${l} reloj corto`);
   }
-// reto diario: nivel 140 en modo medio con la fecha como semilla, 60 días seguidos
-for (let i = 0, d = new Date(2026, 11, 1); i < 60; i++, d.setDate(d.getDate() + 1)) {
-  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(); check(timed(140, 'medio', seed), 'diario ' + seed) }
+// reto diario: un nivel del ciclo DAILY en modo medio con la fecha como semilla, 60 días seguidos; días seguidos nunca repiten jardín
+for (let i = 0, d = new Date(2026, 11, 1), prev = 0; i < 60; i++, d.setDate(d.getDate() + 1)) {
+  const seed = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate(), l = E.dailyLevel(seed);
+  chk(E.DAILY.includes(l) && l !== prev, 'diario repetido ' + seed); prev = l; check(timed(l, 'medio', seed), 'diario ' + seed) }
 // último recurso del generador: meta imposible → la meta pasa a lo que logró el bot, y sigue siendo ganable
 { const st = E.generate({ goal: 'combo', n: 50, seqMax: 12, slack: .5 }, 3); st.spec = { goal: st.goal.type, n: st.goal.n };
   check(st, 'último recurso'); chk(st.budget <= st.seq.length + 0 && st.seq.length <= 12, 'presupuesto del último recurso') }

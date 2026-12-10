@@ -1,4 +1,4 @@
-// Historia de Flores en Fila: 10 jardines y un final sin fin. Una sola lista para que nada se desalinee.
+// Historia de Jardín Encajado: 10 jardines y un final sin fin. Una sola lista para que nada se desalinee.
 // news = la regla nueva del mundo (existe en engine.js: MECH_AT), tip = cómo se juega esa regla.
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
 const FLOR = c => `<path d="M0 14 V2" stroke="#2F9E44" stroke-width="2.5"/>${rep(5, i => `<circle cx="${(Math.cos(i * 1.26) * 5).toFixed(1)}" cy="${(Math.sin(i * 1.26) * 5 - 2).toFixed(1)}" r="4" fill="${c}"/>`)}<circle cy="-2" r="3" fill="#FFD43B"/>`;
@@ -13,7 +13,7 @@ const bancales = c => rep(4, i => `<rect x="${20 + i * 96}" y="128" width="80" h
 
 const WORLD_DATA = [
   { name: 'El Huerto de la Abuela', c: '#51CF66', theme: ['#69DB7C', '#FF8FAB', '#8B5A2B'], news: 'lo básico',
-    intro: 'Anoche una tormenta de primavera revolvió el huerto de la abuela Rosa y desperdigó todas sus semillas. Lunares, la mariquita del huerto, te pide ayuda. Arrastra cada semillero al bancal: cuando llenes una fila, una columna o un cuadro de 3×3, las flores se cosechan y dejan sitio.',
+    intro: 'Anoche una tormenta de primavera revolvió el huerto de la abuela Rosa y desperdigó todas sus semillas. Lunares, la mariquita del huerto, te pide ayuda. Arrastra cada semillero al bancal (o tócalo y luego toca la casilla): cuando llenes una fila, una columna o un cuadro de 3×3, las flores se cosechan y dejan sitio. Si una pieza no te encaja, tócala y pulsa «Girar»; hay pocos giros por nivel.',
     mid: 'La abuela Rosa se asoma con su sombrero de paja: «¡Mira qué filas tan bonitas! Así plantaba yo de joven». Lunares vuela en círculos, feliz.',
     outro: 'El huerto vuelve a estar precioso, pero faltan semillas. El viento se las llevó prado abajo, donde crecen las ortigas…',
     scene: () => prado('var(--t1)', 'color-mix(in srgb, var(--t1) 70%, #1b4d1b)') + bancales('var(--t2)') + `<g transform="translate(330 70) scale(1.6)"><rect x="-14" y="-6" width="28" height="24" fill="#FFF3E0"/><path d="M-18 -4 L0 -20 L18 -4z" fill="#C0583B"/><rect x="-4" y="6" width="8" height="12" fill="#8B5A2B"/></g>`,
@@ -52,7 +52,7 @@ const WORLD_DATA = [
     decos: [GIRASOL, FLOR('#FF922B'), `<path d="M0 -9 L2.4 -2.4 L9 0 L2.4 2.4 L0 9 L-2.4 2.4 L-9 0 L-2.4 -2.4z" fill="#FFD43B"/>`, `<circle r="9" fill="#FFD43B"/><circle r="4" fill="#FF922B"/>`],
     landmark: ['El girasol gigante', `<path d="M0 20 V-4" stroke="#2F9E44" stroke-width="4"/>${rep(12, i => `<ellipse cx="${(Math.cos(i * .52) * 12).toFixed(1)}" cy="${(Math.sin(i * .52) * 12 - 10).toFixed(1)}" rx="5" ry="5" fill="#FCC419"/>`)}<circle cy="-10" r="9" fill="#8B5A2B"/>`] },
   { name: 'La Huerta del Mediodía', c: '#F76707', theme: ['#FFA94D', '#FFD43B', '#2F9E44'], news: 'reloj de sol',
-    intro: 'A mediodía el sol seca la tierra muy deprisa. Muchos niveles tienen cuenta atrás: cumple la meta antes de que el reloj llegue a cero. Tranquila: el reloj se para cuando abres una ventana.',
+    intro: 'A mediodía el sol seca la tierra muy deprisa. Aquí todos los niveles tienen cuenta atrás: cumple la meta antes de que el reloj llegue a cero. Tranquila: el reloj se para cuando abres una ventana.',
     mid: 'El tomate más gordo de la huerta te da un consejo: «No pienses tanto cada pieza. Planta, cosecha y sigue».',
     outro: 'Cae la tarde y huele a rosas. Más allá de la huerta hay un rosal que parece encantado.',
     tip: 'Hay cuenta atrás: planta sin pararte demasiado.',
@@ -79,7 +79,7 @@ const WORLD_DATA = [
     intro: 'En la selva, las enredaderas no paran de crecer: si plantas varias piezas seguidas sin cosechar ninguna línea, brota una mala hierba nueva en una casilla libre. ¡Cosecha a menudo para que no se extiendan!',
     mid: 'Un viejo árbol cruje: «Las enredaderas se aburren cuando cosechas. Si te despistas, se ponen a crecer».',
     outro: 'La bolsa de semillas está a salvo. Con todas reunidas, la abuela Rosa anuncia la Fiesta de las Flores.',
-    tip: 'Si no cosechas en varias piezas, brota una mala hierba.',
+    tip: 'Si plantas varias piezas seguidas sin cosechar, brota una mala hierba.',
     scene: () => `<path d="M0 128 Q200 108 400 128 V160 H0Z" fill="var(--t3)"/>` + rep(8, i => `<path d="M${20 + i * 52} 0 Q${40 + i * 52} 50 ${20 + i * 52} 100" stroke="var(--t1)" stroke-width="5" fill="none"/><circle cx="${32 + i * 52}" cy="${40 + (i % 3) * 18}" r="6" fill="var(--t2)"/>`) + rep(9, i => `<g transform="translate(${20 + i * 45} 132)">${HIERBA}</g>`),
     decos: [HIERBA, `<path d="M0 14 Q-12 0 0 -14 Q12 0 0 14z" fill="var(--t2)"/>`, `<path d="M-14 12 Q0 -20 14 12" stroke="var(--t1)" stroke-width="3" fill="none"/>`, FLOR('#FF8787')],
     landmark: ['El árbol viejo', `<rect x="-5" y="-2" width="10" height="20" fill="#8B5A2B"/><circle cy="-12" r="16" fill="var(--t1)"/><circle cx="-10" cy="-4" r="9" fill="var(--t1)"/><circle cx="10" cy="-4" r="9" fill="var(--t1)"/>`] },

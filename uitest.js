@@ -39,5 +39,5 @@ H.play(151); chk(st().seconds > 0, 'hay reloj'); H.tick(3000); chk(H.endTitle() 
 H.play(10, true); replay(); chk(JSON.parse(H.store['bloques.p.Ana.days']).length === 1, 'racha diaria');
 chk(JSON.parse(H.store['bloques.p.Ana.medals']).includes('first'), 'medallas');
 H.click('iExtras'); chk(H.$('mExtras').classList.contains('open') && /Mano verde/.test(H.$('extrasBody').innerHTML), 'extras');
-chk(Object.keys(H.store).every(k => k.startsWith('bloques.')), 'solo claves bloques.*');
+chk(Object.keys(H.store).every(k => (k.startsWith('bloques.') || k === 'juegos.current')), 'solo claves bloques.*');
 console.log(`fallos: ${fails}`); process.exit(fails ? 1 : 0);

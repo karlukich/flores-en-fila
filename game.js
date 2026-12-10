@@ -1,4 +1,4 @@
-// Flores en Fila: bancal, semilleros, arrastrar y tocar. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
+// Jardín Encajado: bancal, semilleros, arrastrar y tocar. Las reglas están en engine.js; el armazón (shell.js) pone el resto.
 const GAME = (() => {
 const NS = 'http://www.w3.org/2000/svg';
 const TRAY = 9.5, TOP = -1.1, HGT = 13; // filas de la bandeja y del rótulo de la meta, en celdas
@@ -55,13 +55,15 @@ function hud() {
     low: l <= 3 });
 }
 function lose(why) {
-  const t = { stuck: ['¡Sin hueco!', 'Ningún semillero cabe en el bancal. Deja huecos amplios para las piezas grandes.'], out: ['¡Sin semilleros!', 'Se acabaron las semillas antes de cumplir la meta. ¡A la próxima!'] }[why];
+  const t = { stuck: ['¡Sin hueco!', 'Ningún semillero cabe en el bancal. Deja huecos amplios para las piezas grandes.'], out: ['¡Sin semilleros!', 'Se acabaron antes de cumplir la meta. ' + { lines: 'Completa primero las filas y columnas casi llenas.',
+    weeds: 'Llena las filas, columnas o cuadros donde hay hierbas y piedras.', points: 'Cosecha varias líneas a la vez y pasa por las flores doradas.',
+    combo: 'Deja dos líneas casi llenas y ciérralas con la misma pieza.' }[st.goal.type]] }[why];
   S.end(false, { why, title: t[0], sub: t[1] });
 }
 function checkEnd() {
   if (won(st)) { const margin = st.budget - st.used, l = left(st), stars = l >= margin * .66 ? 3 : l >= margin * .33 ? 2 : 1;
     return S.end(true, { stars, sub: l ? `Te ${l === 1 ? 'ha sobrado 1 semillero' : `han sobrado ${l} semilleros`}.` : '¡Justo con el último semillero!' }) }
-  if (stuck(st)) { if (rots && rotHelps(st)) S.tip('No cabe ninguna pieza así… ¡prueba a girar una!'); else lose('stuck') }
+  if (stuck(st)) { if (rots && rotHelps(st)) S.tip('Ninguna pieza cabe así. Toca una y pulsa «Girar».'); else lose('stuck') }
   else if (out(st)) lose('out');
 }
 // colocar el semillero k con su esquina en (r, c): lo usan el arrastre, el toque y uitest.js
@@ -111,7 +113,7 @@ const PAL = (id, name, c, need) => ({ id, name, colors: c, need });
 
 return {
   key: 'bloques', title: 'Jardín Encajado', logo: 'Jardín<br>Encajado', tagline: 'Planta, cosecha y devuelve la vida al jardín',
-  worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Arrastra un semillero al bancal. Llena una fila, columna o cuadro para cosechar.',
+  worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Arrastra una pieza de abajo al bancal. Llena una fila, una columna o un cuadro 3×3 para cosecharlo.',
   modeInfo: { facil: '5 giros, más semilleros', medio: '3 giros', dificil: '1 giro, justo de semilleros' },
   actionLabel: 'Girar', actionIcon: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
   stats: [{ key: 'flowers', label: 'flores plantadas' }, { key: 'lines', label: 'líneas cosechadas' }, { key: 'bouquets', label: 'ramos' }],
@@ -131,7 +133,7 @@ return {
   ],
   introSprite: c => `<svg viewBox="0 0 40 40"><g transform="translate(20 20)">${[0, 1, 2, 3, 4].map(i => `<circle cx="${(Math.cos(i * 1.26) * 8).toFixed(1)}" cy="${(Math.sin(i * 1.26) * 8).toFixed(1)}" r="7" fill="${c}"/>`).join('')}<circle r="5" fill="#FFD43B"/></g></svg>`,
   build(ctx) {
-    st = makeLevel(ctx.level, ctx.mode, ctx.seed); sel = -1; drag = null; flash = [];
+    st = makeLevel(ctx.daily ? dailyLevel(ctx.seed) : ctx.level, ctx.mode, ctx.seed); sel = -1; drag = null; flash = [];
     rots = ctx.daily ? 3 : st.spec.rot;
     ctx.el.innerHTML = '<svg role="img" aria-label="Bancal de flores"></svg>'; svgEl = ctx.el.firstChild;
     [gBoard, gTray, gGhost] = [0, 1, 2].map(() => svgEl.appendChild(document.createElementNS(NS, 'g')));
