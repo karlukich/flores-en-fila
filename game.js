@@ -110,7 +110,7 @@ function turn() {
 const PAL = (id, name, c, need) => ({ id, name, colors: c, need });
 
 return {
-  key: 'bloques', title: 'Flores en Fila', logo: 'Flores<br>en Fila', tagline: 'Planta, cosecha y devuelve la vida al jardín',
+  key: 'bloques', title: 'Jardín Encajado', logo: 'Jardín<br>Encajado', tagline: 'Planta, cosecha y devuelve la vida al jardín',
   worldLen: WORLD_LEN, dailyLevel: 140, firstTip: 'Arrastra un semillero al bancal. Llena una fila, columna o cuadro para cosechar.',
   modeInfo: { facil: '5 giros, más semilleros', medio: '3 giros', dificil: '1 giro, justo de semilleros' },
   actionLabel: 'Girar', actionIcon: '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
